@@ -1,0 +1,626 @@
+@import "tailwindcss";
+@theme {
+  --breakpoint-xs: 475px;
+  --breakpoint-xxs: 385px;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-card: #ffffff10;
+  --color-card-alt: #ffffff10;
+}
+[data-theme="light"] {
+  --color-card: #ffffff10;
+  --color-card-alt: #ffffff10;
+}
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+.path-draw {
+  stroke-dashoffset: 200;
+  stroke-dasharray: 200;
+  transition: stroke-dashoffset 0.5s ease-in-out;
+}
+.group:hover .path-draw {
+  stroke-dashoffset: 0;
+}
+.half-arc {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  transition: stroke-dashoffset 0.5s ease-in-out;
+}
+.group:hover .half-arc-left {
+  stroke-dashoffset: 0;
+  transition-delay: 0s;
+}
+.group:hover .half-arc-right {
+  stroke-dashoffset: 0;
+  transition-delay: 0s;
+}
+.gpu-isolate {
+  contain: paint;
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  isolation: isolate;
+}
+.clip-ribbon {
+  clip-path: polygon(
+    13% 0%,
+    /* top-left inward */ 87% 0%,
+    /* top-right inward */ 100% 100%,
+    0% 100%
+  );
+}
+
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --angle2 {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes border-spin-cw {
+  from {
+    --angle: 0deg;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    --angle: 180deg;
+    opacity: 1;
+  }
+}
+
+@keyframes border-spin-ccw {
+  from {
+    --angle2: 0deg;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    --angle2: -180deg;
+    opacity: 1;
+  }
+}
+
+@keyframes border-spin-cw-out {
+  from {
+    --angle: 180deg;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    --angle: 0deg;
+    opacity: 0;
+  }
+}
+
+@keyframes border-spin-ccw-out {
+  from {
+    --angle2: -180deg;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    --angle2: 0deg;
+    opacity: 0;
+  }
+}
+
+.challenge-glow::before,
+.challenge-glow::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 0.75rem;
+  padding: 1px;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  opacity: 0;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.challenge-glow::before {
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0%,
+    transparent 42%,
+    var(--glow-color, white) 50%,
+    transparent 58%,
+    transparent 100%
+  );
+}
+
+.challenge-glow::after {
+  background: conic-gradient(
+    from var(--angle2),
+    transparent 0%,
+    transparent 42%,
+    var(--glow-color, white) 50%,
+    transparent 58%,
+    transparent 100%
+  );
+}
+
+.challenge-glow--was-hovered::before {
+  animation: border-spin-cw-out 1s ease-in-out forwards;
+}
+
+.challenge-glow--was-hovered::after {
+  animation: border-spin-ccw-out 1s ease-in-out forwards;
+}
+
+.challenge-glow--animated::before {
+  animation: border-spin-cw 1s ease-in-out forwards;
+}
+
+.challenge-glow--animated::after {
+  animation: border-spin-ccw 1s ease-in-out forwards;
+}
+
+/* ANIMATED COLORS */
+
+.gold-glow-name {
+  position: relative;
+  display: inline-block;
+  background: linear-gradient(
+    90deg,
+    #facc15 0%,
+    #facc15 35%,
+    #fffde7 48%,
+    #ffffff 50%,
+    #fffde7 52%,
+    #facc15 65%,
+    #facc15 100%
+  );
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gold-shine 3s linear infinite;
+  filter: drop-shadow(0 0 3px rgba(250, 204, 21, 1))
+    drop-shadow(0 0 6px rgba(250, 204, 21, 0.6));
+}
+
+.rainbow-name {
+  background: linear-gradient(
+    90deg,
+    #ef4444,
+    #f97316,
+    #facc15,
+    #4ade80,
+    #3b82f6,
+    #a855f7,
+    #ef4444
+  );
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: rainbow-shift 3s linear infinite;
+}
+
+@keyframes gold-shine {
+  0% {
+    background-position: 200%;
+  }
+  100% {
+    background-position: -200%;
+  }
+}
+
+@keyframes rainbow-shift {
+  0% {
+    background-position: 0%;
+  }
+  100% {
+    background-position: 200%;
+  }
+}
+
+/* Static diagonal gradients */
+.ocean-name {
+  background: linear-gradient(135deg, #0ea5e9, #38bdf8, #67e8f9, #0284c7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.sunset-name {
+  background: linear-gradient(135deg, #f97316, #fb923c, #fbbf24, #dc2626);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.forest-name {
+  background: linear-gradient(135deg, #4ade80, #86efac, #22d3ee, #16a34a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.lightning-name {
+  background: linear-gradient(
+    135deg,
+    #faff00,
+    #fde68a,
+    #eab308,
+    #fef900,
+    #a3a300
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.rose-name {
+  background: linear-gradient(135deg, #fb7185, #f43f5e, #fda4af, #e11d48);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.toxic-name {
+  background: linear-gradient(135deg, #a3e635, #84cc16, #d9f99d, #4d7c0f);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Animated glow colors */
+.inferno-name {
+  background: linear-gradient(90deg, #ef4444, #f97316, #ef4444);
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: inferno-shift 2s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.7));
+}
+
+@keyframes inferno-shift {
+  0%,
+  100% {
+    background-position: 0%;
+  }
+  50% {
+    background-position: 100%;
+  }
+}
+
+.arctic-name {
+  background: linear-gradient(90deg, #7dd3fc, #e0f2fe, #7dd3fc);
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: arctic-shift 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px rgba(125, 211, 252, 0.7));
+}
+
+@keyframes arctic-shift {
+  0%,
+  100% {
+    background-position: 0%;
+  }
+  50% {
+    background-position: 100%;
+  }
+}
+
+.plasma-name {
+  background: linear-gradient(90deg, #e879f9, #a855f7, #ec4899, #e879f9);
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: plasma-shift 2.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px rgba(232, 121, 249, 0.7));
+}
+
+@keyframes plasma-shift {
+  0%,
+  100% {
+    background-position: 0%;
+  }
+  50% {
+    background-position: 100%;
+  }
+}
+
+.glacier-name {
+  background: linear-gradient(90deg, #34d399, #a7f3d0, #6ee7b7, #34d399);
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: glacier-shift 3.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.6));
+}
+
+@keyframes glacier-shift {
+  0%,
+  100% {
+    background-position: 0%;
+  }
+  50% {
+    background-position: 100%;
+  }
+}
+
+.lava-name {
+  background: linear-gradient(90deg, #f97316, #dc2626, #f59e0b, #f97316);
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: lava-shift 2s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.8))
+    drop-shadow(0 0 8px rgba(220, 38, 38, 0.4));
+}
+
+@keyframes lava-shift {
+  0%,
+  100% {
+    background-position: 0%;
+  }
+  50% {
+    background-position: 100%;
+  }
+}
+
+.void-name {
+  background: linear-gradient(90deg, #0a0a0f, #1e1b4b, #0a0a0f);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: void-pulse 5s ease-in-out infinite;
+}
+
+@keyframes void-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px rgba(167, 139, 250, 0.6))
+      drop-shadow(0 0 4px rgba(159, 58, 237, 0.6))
+      drop-shadow(0 0 6px rgba(93, 30, 239, 0.6));
+  }
+  50% {
+    filter: drop-shadow(0 0 2px rgba(167, 139, 250, 1))
+      drop-shadow(0 0 4px rgb(159, 58, 237))
+      drop-shadow(0 0 6px rgb(93, 30, 239));
+  }
+}
+
+/* Login Button */
+.steam-btn {
+  height: 2.5rem;
+  padding: 0.5rem 0.25rem;
+  border-radius: 0.375rem;
+  white-space: nowrap;
+  cursor: pointer;
+  color: #fff;
+  border: 1px solid
+    color-mix(in oklab, var(--color-orange-400) 40%, transparent);
+  background-image: linear-gradient(to bottom, #3a2414, #24170f);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 14px -4px rgba(245, 127, 24, 0.45);
+  transition: all 0.3s;
+}
+.steam-btn:hover {
+  border-color: color-mix(in oklab, var(--color-orange-400) 80%, transparent);
+  background-image: linear-gradient(to bottom, #4a2d17, #2e1c10);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 20px -4px rgba(245, 127, 24, 0.7);
+}
+.steam-icon {
+  color: var(--color-orange-400);
+  transition: color 0.3s;
+}
+.steam-btn:hover .steam-icon {
+  color: #fff;
+}
+
+[data-theme="light"] .steam-btn {
+  border-color: rgba(102, 192, 244, 0.3);
+  background-image: linear-gradient(to bottom, #2a475e, #1b2838);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 14px -4px rgba(102, 192, 244, 0.35);
+}
+[data-theme="light"] .steam-btn:hover {
+  border-color: rgba(102, 192, 244, 0.7);
+  background-image: linear-gradient(to bottom, #31536e, #1f3044);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 20px -4px rgba(102, 192, 244, 0.6);
+}
+[data-theme="light"] .steam-icon {
+  color: #66c0f4;
+}
+[data-theme="light"] .steam-btn:hover .steam-icon {
+  color: #fff;
+}
+
+/* HOME PAGE BACKGROUND
+   Subtle depth behind the home page: glows near the top, a small dot grid in
+   the top-right corner, and two faint glows further down. Purely decorative. */
+.home-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      900px 520px at 78% 160px,
+      rgba(245, 127, 24, 0.13),
+      transparent 70%
+    ),
+    radial-gradient(
+      700px 480px at 8% 60px,
+      rgba(99, 102, 241, 0.1),
+      transparent 70%
+    ),
+    radial-gradient(
+      800px 600px at 0% 45%,
+      rgba(99, 102, 241, 0.06),
+      transparent 70%
+    ),
+    radial-gradient(
+      800px 600px at 100% 72%,
+      rgba(245, 127, 24, 0.05),
+      transparent 70%
+    );
+}
+
+.home-bg::before {
+  content: "";
+  position: absolute;
+  top: 64px; /* start just below the fixed navbar */
+  right: 0;
+  width: min(1760px, 80vw);
+  height: 820px;
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.09) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+  background-position: top right;
+  /* fade out from the top-right corner */
+  -webkit-mask-image: radial-gradient(
+    ellipse 100% 100% at 100% 0%,
+    black 25%,
+    transparent 75%
+  );
+  mask-image: radial-gradient(
+    ellipse 100% 100% at 100% 0%,
+    black 25%,
+    transparent 75%
+  );
+}
+
+/* Two more dot patches further down (one element, two mask shapes):
+   Each fades out before the nearby headings and text.
+   Desktop only: on phones the sections stack and text would sit on top of them. */
+@media (min-width: 768px) {
+  .home-bg::after {
+    content: "";
+    position: absolute;
+    top: 1380px;
+    left: 0;
+    right: 0;
+    height: 1100px;
+    background-image: radial-gradient(
+      rgba(255, 255, 255, 0.09) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+    /* the two patches: left (centred at y 360) and right (centred at y 810) */
+    -webkit-mask-image:
+      radial-gradient(
+        ellipse min(1100px, 60vw) 360px at 0% 360px,
+        black 30%,
+        transparent 75%
+      ),
+      radial-gradient(
+        ellipse min(1100px, 60vw) 280px at 100% 810px,
+        black 30%,
+        transparent 75%
+      );
+    mask-image:
+      radial-gradient(
+        ellipse min(1100px, 60vw) 360px at 0% 360px,
+        black 30%,
+        transparent 75%
+      ),
+      radial-gradient(
+        ellipse min(1100px, 60vw) 280px at 100% 810px,
+        black 30%,
+        transparent 75%
+      );
+  }
+}
+
+/* Flashlight dots (C/DS.jsx). A dot grid over the whole home page, invisible except in a
+   circle around the mouse. --mx / --my are the mouse position, set by DS. */
+.dot-spot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+  --spot: 260px; /* radius of the light */
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.16) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(
+    circle var(--spot) at var(--mx, -9999px) var(--my, -9999px),
+    black 0%,
+    rgba(0, 0, 0, 0.5) 45%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--spot) at var(--mx, -9999px) var(--my, -9999px),
+    black 0%,
+    rgba(0, 0, 0, 0.5) 45%,
+    transparent 100%
+  );
+}
+/* With the flashlight on, hide the fixed dot patches: the light is the only thing that
+   shows dots on desktop, and phones get no dots at all. */
+.home-bg.home-bg--spot::before,
+.home-bg.home-bg--spot::after {
+  display: none;
+}
+
+/* Crosshair cursor: white normally, orange and tighter on anything clickable.
+   "16 16" is the click point (the center). The last word is the fallback cursor. */
+:root {
+  --cur:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M15 5h2v6h-2z M15 21h2v6h-2z M5 15h6v2h-6z M21 15h6v2h-6z M15 15h2v2h-2z' fill='%23fff' stroke='%23000' stroke-opacity='.75' stroke-width='2' paint-order='stroke'/%3E%3C/svg%3E")
+      16 16,
+    crosshair;
+  --cur-click:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M15 7h2v5h-2z M15 20h2v5h-2z M7 15h5v2h-5z M20 15h5v2h-5z M15 15h2v2h-2z' fill='%23f7931a' stroke='%23000' stroke-opacity='.75' stroke-width='2' paint-order='stroke'/%3E%3C/svg%3E")
+      16 16,
+    pointer;
+}
+html,
+.cursor-default {
+  cursor: var(--cur);
+}
+@layer base {
+  a[href],
+  button:not(:disabled),
+  [role="button"],
+  select,
+  summary {
+    cursor: var(--cur-click);
+  }
+}
+.cursor-pointer:not(:disabled),
+.steam-btn {
+  cursor: var(--cur-click);
+}
